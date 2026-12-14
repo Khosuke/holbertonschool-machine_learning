@@ -39,8 +39,16 @@ def conv_forward(A_prev, W, b, activation, padding="same", stride=(1, 1)):
     m, h, w, c = A_prev.shape
     kh, kw, c_prev, c_new = W.shape
     sh, sw = stride
-    out_h = (h - kh) // sh + 1
-    out_w = (w - kw) // sw + 1
+    if padding == "same":
+        total_h = (h - 1) * sh + kh - h
+        total_w = (w - 1) * sw + kw - w
+        ph = int(np.ceil(total_h / 2))
+        pw = int(np.ceil(total_w / 2))
+    elif padding == "valid":
+        ph, pw = 0, 0
+    padded = np.pad(A_prev, ((0, 0), (ph, ph), (pw, pw), (0, 0)))
+    out_h = (h + 2 * ph - kh) // sh + 1
+    out_w = (w + 2 * pw - kw) // sw + 1
     output = np.zeros((m, out_h, out_w, c_new))
     for i in range(out_h):
         top = i * sh
@@ -48,6 +56,6 @@ def conv_forward(A_prev, W, b, activation, padding="same", stride=(1, 1)):
             left = j * sw
             for k in range(c_new):
                 output[:, i, j, k] = np.sum(
-                    A_prev[:, top:top + kh, left:left + kw, :] * W[:, :, :, k],
+                    padded[:, top:top + kh, left:left + kw, :] * W[:, :, :, k],
                     axis=(1, 2, 3))
-    return output
+    return activation(output + b)
