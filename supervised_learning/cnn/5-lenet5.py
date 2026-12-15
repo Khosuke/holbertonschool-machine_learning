@@ -30,16 +30,43 @@ def lenet5(X):
         K.Model: the model compiled to use Adam optimization (with default
             hyperparameters) and accuracy metrics
     """
-    x = K.layers.Conv2D(filters=6, kernel_size=(5, 5), padding='same', activation='relu', kernel_initializer=K.initializers.HeNormal(seed=0))(X)
-    x = K.layers.MaxPool2D(pool_size=(2, 2), strides=(2,2))(x)
-    x = K.layers.Conv2D(filters=16, kernel_size=(5, 5), padding='valid', activation='relu', kernel_initializer=K.initializers.HeNormal(seed=0))(x)
-    x = K.layers.MaxPool2D(pool_size=(2, 2), strides=(2,2))(x)
+    x = K.layers.Conv2D(
+        filters=6,
+        kernel_size=(5, 5),
+        padding='same',
+        activation='relu',
+        kernel_initializer=K.initializers.HeNormal(seed=0)
+        )(X)
+    x = K.layers.MaxPool2D(
+        pool_size=(2, 2),
+        strides=(2, 2)
+        )(x)
+    x = K.layers.Conv2D(
+        filters=16,
+        kernel_size=(5, 5),
+        padding='valid',
+        activation='relu',
+        kernel_initializer=K.initializers.HeNormal(seed=0)
+        )(x)
+    x = K.layers.MaxPool2D(
+        pool_size=(2, 2),
+        strides=(2, 2)
+        )(x)
     x = K.layers.Flatten()(x)
-    x = K.layers.Dense(120, activation='relu',
-                       kernel_initializer=K.initializers.HeNormal(seed=0))(x)
-    x = K.layers.Dense(84, activation='relu',
-                       kernel_initializer=K.initializers.HeNormal(seed=0))(x)
-    x = K.layers.Dense(10, kernel_initializer=K.initializers.HeNormal(seed=0))(x)
+    x = K.layers.Dense(
+            120,
+            activation='relu',
+            kernel_initializer=K.initializers.HeNormal(seed=0)
+            )(x)
+    x = K.layers.Dense(
+            84,
+            activation='relu',
+            kernel_initializer=K.initializers.HeNormal(seed=0)
+            )(x)
+    x = K.layers.Dense(
+            10,
+            kernel_initializer=K.initializers.HeNormal(seed=0)
+            )(x)
     x = K.layers.Softmax()(x)
     model = K.Model(inputs=X, outputs=x)
     optimizer = K.optimizers.Adam()
